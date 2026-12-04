@@ -157,34 +157,50 @@ def tile_kyiv(w, h):
     return img
 
 
-def tile_sea(w, h):
+def tile_hormuz(w, h):
     from PIL import Image, ImageDraw
 
-    img = Image.new("RGB", (w, h), (24, 68, 110))
+    img = Image.new("RGB", (w, h), (150, 190, 220))
     d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, w, 44], fill=(150, 190, 220))
-    d.ellipse([w - 58, 8, w - 18, 48], fill=(250, 220, 130))
-    d.rectangle([0, 44, w, h], fill=(24, 68, 110))
-    # waves
-    for y0 in (58, 84, 110):
+    d.rectangle([0, 0, w, 40], fill=(150, 190, 220))
+    d.ellipse([w - 52, 6, w - 16, 42], fill=(250, 220, 130))
+    # strait cliffs on both sides
+    d.polygon([(0, 40), (34, 40), (22, 96), (0, 108)], fill=(122, 96, 70))
+    d.polygon([(w, 40), (w - 30, 40), (w - 20, 92), (w, 104)],
+              fill=(122, 96, 70))
+    # sea
+    d.rectangle([0, 40, w, h], fill=(28, 88, 112))
+    for y0 in (52, 78, 104):
         for x0 in range(-10, w, 44):
-            d.arc([x0, y0, x0 + 44, y0 + 18], 180, 360,
+            d.arc([x0, y0, x0 + 44, y0 + 16], 180, 360,
                   fill=(190, 220, 240), width=2)
-    # capsized hull
-    d.pieslice([58, 62, 234, 128], 0, 180, fill=(60, 42, 28))
-    d.rectangle([58, 92, 234, 100], fill=(40, 28, 18))
-    # life rings
-    for cx, cy in [(52, 108), (248, 100), (150, 126)]:
-        d.ellipse([cx - 12, cy - 12, cx + 12, cy + 12], fill=(240, 110, 30))
-        d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=(24, 68, 110))
-    # distant rescue boat
-    d.polygon([(w - 96, 56), (w - 30, 56), (w - 40, 66), (w - 86, 66)],
-              fill=(200, 200, 200))
-    d.rectangle([w - 78, 44, w - 48, 56], fill=(200, 200, 200))
+    # tanker: hull, containers, bridge
+    d.rectangle([52, 92, 244, 112], fill=(40, 40, 44))
+    d.rectangle([52, 88, 244, 92], fill=(120, 30, 30))
+    for cx, col in [(66, (200, 120, 40)), (96, (40, 120, 90)),
+                    (126, (200, 120, 40)), (156, (90, 90, 160))]:
+        d.rectangle([cx, 66, cx + 24, 88], fill=col)
+    d.rectangle([216, 58, 240, 88], fill=(230, 230, 225))
+    d.rectangle([222, 48, 234, 58], fill=(200, 60, 40))
+    # mine blast above the deck
+    import math
+    cx, cy, r = 150, 40, 24
+    for k in range(10):
+        a = k * math.pi / 5
+        d.line([cx, cy, cx + r * math.cos(a), cy + r * math.sin(a)],
+               fill=(255, 150, 40), width=3)
+    d.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], fill=(255, 200, 80))
+    # drifting mine with spikes
+    mx, my = 52, 116
+    d.ellipse([mx - 7, my - 7, mx + 7, my + 7], fill=(20, 20, 20))
+    for a in (0.3, 1.2, 2.1, 3.0, 4.0, 5.0):
+        d.line([mx, my, mx + 11 * math.cos(a), my + 11 * math.sin(a)],
+               fill=(20, 20, 20), width=2)
+    d.ellipse([mx - 3, my - 3, mx + 3, my + 3], fill=(120, 120, 120))
     return img
 
 
-TILES = {"beijing": tile_beijing, "kyiv": tile_kyiv, "sea": tile_sea}
+TILES = {"beijing": tile_beijing, "kyiv": tile_kyiv, "hormuz": tile_hormuz}
 
 
 def tag_color(tag):
